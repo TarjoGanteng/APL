@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page { size: A4; margin: 14mm; }
+  * { margin:0; padding:0; }
+  body { font-family: Arial, sans-serif; font-size: 10pt; color: #1a1a2e; }
+
+  table { border-collapse: collapse; }
+
+  .w100 { width: 100%; }
+  .divider-blue { border:0; border-top:3px solid #1a237e; margin:8px 0; }
+  .divider-gray { border:0; border-top:1px solid #ddd; margin:8px 0; }
+
+  /* COMPANY */
+  .company-name { font-size:14pt; font-weight:bold; color:#1a237e; }
+  .company-detail { font-size:8pt; color:#444; line-height:1.8; }
+
+  /* BILL TO */
+  .bill-to-box { background:#e8edff; padding:8px 12px;
+    border-left:5px solid #1a237e; }
+  .bill-to-label { font-size:7pt; font-weight:bold; color:#1a237e;
+    text-transform:uppercase; letter-spacing:1px; }
+  .bill-to-name  { font-size:11pt; font-weight:bold; }
+  .bill-to-detail{ font-size:8pt; color:#555; line-height:1.7; }
+
+  /* ITEMS TABLE */
+  .items-table { width:100%; font-size:9pt; }
+  .items-table th { background:#1a237e; color:#fff; padding:7px 8px;
+    font-size:8pt; text-align:center; }
+  .items-table th.left { text-align:left; }
+  .items-table td { padding:6px 8px; text-align:center;
+    border-bottom:1px solid #e0e0e0; vertical-align:middle; }
+  .items-table td.left  { text-align:left; font-weight:bold; }
+  .items-table td.right { text-align:right; }
+  .even-row { background:#f7f9ff; }
+
+  /* TOTAL */
+  .total-wrap { text-align:right; margin:6px 0 8px 0; }
+  .total-inner { background:#1a237e; color:#fff; padding:8px 16px;
+    font-size:0; }
+  .total-inner .lbl { font-size:8pt; font-weight:bold;
+    letter-spacing:1px; color:#fff; }
+  .total-inner .val { font-size:13pt; font-weight:bold;
+    color:#fff; padding-left:16px; }
+
+  /* FOOTER */
+  .section-title { font-size:8pt; font-weight:bold; color:#1a237e;
+    text-transform:uppercase; letter-spacing:1px;
+    border-bottom:2px solid #1a237e; padding-bottom:2px; margin-bottom:6px; }
+  .ket-text { font-size:8pt; color:#444; line-height:1.7; margin-bottom:8px; }
+  .bank-box { background:#f0f4ff; padding:6px 10px; margin-bottom:5px; }
+  .bank-name  { font-size:8pt; font-weight:bold; color:#1a237e; }
+  .bank-norek { font-size:9pt; font-weight:bold; letter-spacing:1px; }
+  .bank-an    { font-size:7pt; color:#666; }
+  .ttd-wrap   { text-align:center; }
+  .ttd-img    { height:65px; }
+  .ttd-name   { font-size:9pt; font-weight:bold;
+    border-top:1px solid #aaa; padding-top:3px; margin-top:2px; }
+  .ttd-jabatan{ font-size:7.5pt; color:#666; }
+  .sp4  { height:4px; }
+  .sp8  { height:8px; }
+  .sp12 { height:12px; }
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<table class="w100">
+  <tr>
+    <td style="width:50%; vertical-align:middle;">
+      <img src="{{ logo_path }}" style="height:65px;" alt="Logo">
+    </td>
+    <td style="width:50%; text-align:right; vertical-align:middle;">
+      <span style="font-size:7pt; color:#666;">Tanggal Invoice</span><br>
+      <span style="font-size:13pt; font-weight:bold; color:#1a237e;">{{ data.tanggal }}</span><br>
+      <span style="background:#1a237e; color:#fff; font-size:10pt;
+        font-weight:bold; padding:3px 14px; letter-spacing:2px;">INVOICE</span>
+    </td>
+  </tr>
+</table>
+<hr class="divider-blue">
+
+<!-- ===== COMPANY + BILL TO ===== -->
+<table class="w100">
+  <tr>
+    <td style="width:48%; vertical-align:top; padding-right:10px;">
+      <p class="company-name">ANGGA TRANSPORT</p>
+      <table class="sp8"><tr><td></td></tr></table>
+      <p class="company-detail">
+        Jl. Sidokabul Gg. Abimanyu, Sorosutan,<br>
+        Kec. Umbulharjo, Kota Yogyakarta,<br>
+        Daerah Istimewa Yogyakarta 55162<br>
+        Telp: 0822-2598-8878<br>
+        Email: Sumarno.17051974@gmail.com
+      </p>
+    </td>
+    <td style="width:52%; vertical-align:top;">
+      <div class="bill-to-box">
+        <p class="bill-to-label">Tagihan Untuk</p>
+        <p class="bill-to-name">{{ data.nama_penyewa }}</p>
+        <p class="bill-to-detail">
+          {% if data.alamat_penyewa %}{{ data.alamat_penyewa }}<br>{% endif %}
+          {% if data.telp_penyewa %}Telp: {{ data.telp_penyewa }}{% endif %}
+        </p>
+      </div>
+    </td>
+  </tr>
+</table>
+
+<table class="sp12"><tr><td></td></tr></table>
+
+<!-- ===== ITEMS TABLE ===== -->
+<table class="items-table">
+  <thead>
+    <tr>
+      <th class="left" style="width:22%">Kendaraan</th>
+      <th style="width:18%">Tanggal Sewa</th>
+      <th class="left" style="width:17%">Driver</th>
+      <th style="width:7%">Qty</th>
+      <th style="width:16%">Harga / Unit</th>
+      <th style="width:20%">Total</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in data['items'] %}
+    <tr{% if loop.index % 2 == 0 %} class="even-row"{% endif %}>
+      <td class="left">{{ item.kendaraan }}</td>
+      <td>{{ item.tanggal_sewa }}</td>
+      <td class="left">{{ item.driver }}</td>
+      <td>{{ item.qty }}</td>
+      <td class="right">{{ item.harga }}</td>
+      <td class="right">{{ item.total }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<table class="sp8"><tr><td></td></tr></table>
+
+<!-- ===== TOTAL ===== -->
+<table class="w100">
+  <tr>
+    <td style="text-align:right;">
+      <table style="display:inline-table; margin-left:auto;">
+        <tr>
+          <td style="background:#1a237e; color:#fff; padding:8px 18px; white-space:nowrap;">
+            <span style="font-size:8pt; font-weight:bold; letter-spacing:1px;">TOTAL TAGIHAN</span>
+            &nbsp;&nbsp;&nbsp;
+            <span style="font-size:13pt; font-weight:bold;">{{ data.grand_total }}</span>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+
+<table class="sp8"><tr><td></td></tr></table>
+<hr class="divider-gray">
+<table class="sp8"><tr><td></td></tr></table>
+
+<!-- ===== FOOTER: KETERANGAN + BANK | TTD ===== -->
+<table class="w100">
+  <tr>
+    <td style="width:60%; vertical-align:top; padding-right:14px;">
+
+      {% if data.keterangan %}
+      <p class="section-title">Keterangan</p>
+      <p class="ket-text">{{ data.keterangan }}</p>
+      <table class="sp8"><tr><td></td></tr></table>
+      {% endif %}
+
+      <p class="section-title">Informasi Pembayaran</p>
+      <div class="bank-box">
+        <p class="bank-name">Bank BCA</p>
+        <p class="bank-norek">4451274966</p>
+        <p class="bank-an">a.n. Sumarno</p>
+      </div>
+      <div class="bank-box">
+        <p class="bank-name">Bank Mandiri</p>
+        <p class="bank-norek">1370023363290</p>
+        <p class="bank-an">a.n. Sumarno</p>
+      </div>
+    </td>
+
+    <td style="width:40%; vertical-align:top; text-align:center;">
+      <p class="section-title" style="text-align:center;">Hormat Kami</p>
+      <table class="sp4"><tr><td></td></tr></table>
+      <p style="font-size:8pt;">ANGGA TRANSPORT</p>
+      <table class="sp4"><tr><td></td></tr></table>
+      <img class="ttd-img" src="{{ ttd_path }}" alt="TTD">
+      <p class="ttd-name">Sumarno</p>
+      <p class="ttd-jabatan">Pemilik / Owner</p>
+    </td>
+  </tr>
+</table>
+
+</body>
+</html>

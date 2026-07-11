@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <meta name="description" content="Invoice Generator Angga Transport — Buat invoice rental kendaraan dengan mudah dan cepat.">
+    <meta name="theme-color" content="#1a237e">
+    <title>Invoice Generator — Angga Transport</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- Mobile backdrop -->
+        <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+
+        <!-- SIDEBAR FORM -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-icon">📄</div>
+                <h1>Invoice Generator</h1>
+                <p>ANGGA TRANSPORT</p>
+                <!-- Close button (mobile) -->
+                <button class="sidebar-close-btn" id="sidebarCloseBtn" onclick="closeSidebar()" aria-label="Tutup form">✕</button>
+            </div>
+
+            <div class="form-scroll">
+                <!-- Tanggal -->
+                <div class="form-section">
+                    <div class="section-label">📅 Tanggal Invoice</div>
+                    <input type="text" id="tanggal" class="form-input" value="{{ today }}" readonly>
+                </div>
+
+                <!-- Info Penyewa -->
+                <div class="form-section">
+                    <div class="section-label">👤 Info Penyewa</div>
+                    <input type="text" id="nama_penyewa" class="form-input" placeholder="Nama Perusahaan / Penyewa">
+                    <input type="text" id="alamat_penyewa" class="form-input" placeholder="Alamat Penyewa">
+                    <input type="text" id="telp_penyewa" class="form-input" placeholder="No. Telepon Penyewa">
+                </div>
+
+                <!-- Item Kendaraan -->
+                <div class="form-section">
+                    <div class="section-label">🚛 Item Kendaraan</div>
+                    <div id="items-container">
+                        <!-- Item rows will be added here -->
+                    </div>
+                    <button class="btn-add" onclick="addItem()">
+                        <span>+</span> Tambah Kendaraan
+                    </button>
+                </div>
+
+                <!-- Biaya Lainnya -->
+                <div class="form-section">
+                    <div class="section-label">💰 Biaya Lainnya</div>
+                    <div id="extras-container">
+                        <!-- Extra rows will be added here -->
+                    </div>
+                    <button class="btn-add btn-add-extra" onclick="addExtra()">
+                        <span>+</span> Lainnya
+                    </button>
+                </div>
+
+                <!-- Total Tagihan -->
+                <div class="form-section">
+                    <div class="section-label">💳 Total Tagihan</div>
+                    <div class="total-tagihan-wrap">
+                        <span class="total-tagihan-prefix">Rp</span>
+                        <input type="text" id="total_tagihan" class="form-input total-tagihan-input" placeholder="0" readonly
+                               onfocus="this.removeAttribute('readonly')" oninput="syncTotalTagihan(this)">
+                    </div>
+                    <div class="total-tagihan-hint">✏️ Otomatis dihitung, bisa diedit manual</div>
+                </div>
+
+                <!-- Keterangan -->
+                <div class="form-section">
+                    <div class="section-label">📝 Keterangan</div>
+                    <textarea id="keterangan" class="form-input form-textarea" placeholder="Keterangan tambahan (opsional)..."></textarea>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn-preview" onclick="updatePreview()">
+                        👁️ Preview Invoice
+                    </button>
+                    <button class="btn-pdf" onclick="downloadPDF()">
+                        ⬇️ Download PDF
+                    </button>
+                    <button class="btn-docx" onclick="downloadDOCX()">
+                        📄 Download DOCX
+                    </button>
+                    <button class="btn-history" onclick="showHistoryModal()">
+                        📊 Riwayat Invoice
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- PREVIEW PANEL -->
+        <main class="preview-panel">
+            <div class="preview-toolbar">
+                <!-- Toggle button (visible on mobile) -->
+                <button class="btn-toggle-form" id="btnToggleForm" onclick="openSidebar()" aria-label="Buka form">
+                    ☰ Isi Form
+                </button>
+                <span class="preview-label">📋 Preview Invoice</span>
+                <span class="preview-hint">Preview diperbarui setiap klik tombol Preview</span>
+            </div>
+            <div class="preview-container">
+                <div id="invoice-preview" class="invoice-paper">
+                    <!-- Invoice preview rendered here -->
+                    <div class="empty-state">
+                        <div class="empty-icon">📄</div>
+                        <p>Isi form di sebelah kiri lalu klik<br><strong>👁️ Preview Invoice</strong></p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ITEM TEMPLATE (hidden) -->
+    <template id="item-template">
+        <div class="item-row" data-index="">
+            <div class="item-row-header">
+                <span class="item-number">Kendaraan #</span>
+                <button class="btn-remove" onclick="removeItem(this)">✕</button>
+            </div>
+            <div class="item-fields">
+                <input type="text" class="form-input item-kendaraan" placeholder="Nama Kendaraan (misal: Toyota Avanza)">
+                <div class="date-range-wrap">
+                    <div class="date-range-label">📅 Tanggal Sewa</div>
+                    <div class="date-range-inputs">
+                        <div class="date-field">
+                            <span class="date-field-label">Dari</span>
+                            <input type="date" class="form-input item-tanggal-mulai">
+                        </div>
+                        <div class="date-range-sep">→</div>
+                        <div class="date-field">
+                            <span class="date-field-label">Hingga</span>
+                            <input type="date" class="form-input item-tanggal-selesai">
+                        </div>
+                    </div>
+                </div>
+                <input type="text" class="form-input item-driver" placeholder="Nama Driver">
+                <div class="item-row-inline">
+                    <input type="number" class="form-input item-qty" placeholder="Qty" min="1" value="1">
+                    <input type="text" class="form-input item-harga" placeholder="Harga/Unit (Rp)">
+                </div>
+                <div class="item-subtotal-badge"></div>
+            </div>
+        </div>
+    </template>
+
+    <!-- EXTRA TEMPLATE (hidden) -->
+    <template id="extra-template">
+        <div class="extra-row" data-index="">
+            <div class="item-row-header">
+                <span class="extra-number">Lainnya #</span>
+                <button class="btn-remove" onclick="removeExtra(this)">✕</button>
+            </div>
+            <div class="item-fields">
+                <input type="text" class="form-input extra-label" placeholder="Keterangan (misal: Biaya Antar, Bensin...)">
+                <input type="text" class="form-input extra-nominal" placeholder="Nominal (Rp)">
+            </div>
+        </div>
+    </template>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+    <!-- ===== MODAL: SIMPAN KE RIWAYAT ===== -->
+    <div class="modal-overlay" id="save-modal" onclick="handleSaveOverlayClick(event)">
+        <div class="modal-card save-modal-card">
+            <div class="modal-icon">&#128190;</div>
+            <h2 class="modal-title">Simpan ke Riwayat?</h2>
+            <p class="modal-desc">Invoice ini akan disimpan dan dapat dimuat kembali kapan saja untuk revisi.</p>
+            <div class="modal-actions">
+                <button class="btn-modal-yes" onclick="confirmSave()">&#10003; Ya, Simpan</button>
+                <button class="btn-modal-no"  onclick="closeSaveModal()">&#215; Tidak, Lewati</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL: RIWAYAT INVOICE ===== -->
+    <div class="modal-overlay" id="history-modal" onclick="handleHistoryOverlayClick(event)">
+        <div class="modal-card history-modal-card">
+            <div class="history-modal-header">
+                <span class="history-modal-title">&#128202; Riwayat Invoice</span>
+                <div class="history-header-actions">
+                    <button class="btn-clear-all" onclick="clearAllHistory()">&#128465; Hapus Semua</button>
+                    <button class="history-close-btn" onclick="closeHistoryModal()">&#215;</button>
+                </div>
+            </div>
+            <div class="history-search-wrap">
+                <span class="history-search-icon">&#128269;</span>
+                <input type="text" id="history-search" class="history-search-input"
+                       placeholder="Cari nama penyewa..."
+                       oninput="filterHistory(this.value)">
+            </div>
+            <div id="history-list" class="history-list"></div>
+        </div>
+    </div>
+</body>
+</html>

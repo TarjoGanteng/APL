@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+_tmp_invoice.*
+.DS_Store
+Thumbs.db
+*.bat
+*.vbs
+history.db
+*.db
